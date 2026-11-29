@@ -121,7 +121,9 @@ export async function runDueBatches(store: BatchStore, pagerId: string, now: Dat
       // Batch first, messages last. If a write fails halfway, the messages stay
       // queued and the next run repeats the batch write without duplicates.
       await store.putBatch(batch);
-      await recordDigest(store, pagerId, batch, delivered, now);
+      // No digest for a batch that delivers nothing. The empty batch record
+      // above still stops later runs from scanning this slot again.
+      if (delivered.length > 0) await recordDigest(store, pagerId, batch, delivered, now);
       for (const m of newMessages) await store.putMessage({ ...m, deliveredAt: nowIso });
       fired.push(g.key);
     }

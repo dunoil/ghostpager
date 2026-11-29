@@ -71,7 +71,7 @@ export async function sendMessage(
         targetBatch: `${URGENT_BATCH_PREFIX}${id}`,
         deliveredAt: nowIso,
       };
-      await commit(store, pager, { ...pager, nextSeq: pager.nextSeq + 1, urgentUsedDay: decision.day }, async () => {
+      await commit(store, { ...pager, nextSeq: pager.nextSeq + 1, urgentUsedDay: decision.day }, async () => {
         await store.putMessage(message);
         await store.putBatch({
           key: message.targetBatch,
@@ -96,7 +96,7 @@ export async function sendMessage(
       targetBatch: target.key,
       deliveredAt: null,
     };
-    await commit(store, pager, { ...pager, nextSeq: pager.nextSeq + 1 }, async () => {
+    await commit(store, { ...pager, nextSeq: pager.nextSeq + 1 }, async () => {
       await store.putMessage(message);
     });
     return {
@@ -111,19 +111,13 @@ export async function sendMessage(
 }
 
 /**
- * Save the updated pager first, then run the writes. If a write fails, put
- * the old pager back (best effort) so the seq and urgent flag are not lost.
+ * Save the updated pager first, then run the writes. The pager is never rolled
+ * back. If a write fails, the seq stays used and the urgent slot stays taken.
+ * A rollback could fail too, or race with a later send, and would let a seq be
+ * reused or the urgent flag come back the same day. A burned seq is harmless
+ * because order only depends on seq increasing, not on it having no gaps.
  */
-async function commit(store: BatchStore, before: Pager, after: Pager, writes: () => Promise<void>): Promise<void> {
+async function commit(store: BatchStore, after: Pager, writes: () => Promise<void>): Promise<void> {
   await store.putPager(after);
-  try {
-    await writes();
-  } catch (err) {
-    try {
-      await store.putPager(before);
-    } catch {
-      // The store is failing. Report the original error.
-    }
-    throw err;
-  }
+  await writes();
 }

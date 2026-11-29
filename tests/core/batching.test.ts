@@ -142,13 +142,58 @@ describe("runDueBatches", () => {
     expect(msgs[1]?.deliveredAt).toBe(null);
   });
 
-  it("records an empty batch when nothing was queued (R6.4 base)", async () => {
+  it("records an empty batch but no digest when nothing was queued (R6.4)", async () => {
     const s = await setup({ createdAt: "2027-01-09T12:00:00.000Z" });
     const fired = await runDueBatches(s.store, "PAGER0001", at("2027-01-10T07:00:00Z")); // 08:00 local
     expect(fired).toEqual(["2027-01-09T18:00", "2027-01-10T08:00"]);
     const batch = await s.store.getBatch("PAGER0001", "2027-01-10T08:00");
     expect(batch?.messageIds).toEqual([]);
+    expect(await s.store.getDigest("PAGER0001", "2027-01-10T08:00")).toBe(null);
+    expect(await s.store.listDigests("PAGER0001")).toEqual([]);
     expect(await runDueBatches(s.store, "PAGER0001", at("2027-01-10T07:00:30Z"))).toEqual([]);
+  });
+
+  it("recovers after a write fails partway through a run (no duplicates, no loss)", async () => {
+    const s = await setup();
+    await send(s, "a", "2027-01-10T09:00:00Z"); // batch 13:00 local
+    await send(s, "b", "2027-01-10T09:01:00Z"); // batch 13:00 local
+    await send(s, "c", "2027-01-10T13:00:00Z"); // batch 18:00 local
+    const now = at("2027-01-10T17:00:00Z"); // both batches are due
+
+    for (const failAt of ["putBatch", "putDigest", "putMessage"] as const) {
+      const store = new MemoryStore(s.store.snapshot());
+      // Fail the second message write, which is in the middle of the first batch.
+      let calls = 0;
+      const failing = Object.create(store) as MemoryStore;
+      const original = store[failAt].bind(store) as (x: never) => Promise<void>;
+      let armed = true;
+      (failing as unknown as Record<string, unknown>)[failAt] = async (x: never) => {
+        calls += 1;
+        if (armed && calls === (failAt === "putMessage" ? 2 : 1)) throw new Error("disk full");
+        return original(x);
+      };
+      await expect(runDueBatches(failing, "PAGER0001", now)).rejects.toThrow("disk full");
+      armed = false;
+
+      // Messages that were not marked delivered stay queued, none are lost.
+      const mid = await store.listMessages("PAGER0001");
+      expect(mid).toHaveLength(3);
+      expect(mid.filter((m) => m.deliveredAt !== null).length).toBeLessThan(3);
+
+      // The retry fires everything exactly once and in seq order.
+      await runDueBatches(store, "PAGER0001", now);
+      expect(await runDueBatches(store, "PAGER0001", now)).toEqual([]);
+      const done = await store.listMessages("PAGER0001");
+      expect(done.map((m) => m.seq)).toEqual([1, 2, 3]);
+      expect(done.every((m) => m.deliveredAt !== null)).toBe(true);
+      const b1 = await store.getBatch("PAGER0001", "2027-01-10T13:00");
+      const b2 = await store.getBatch("PAGER0001", "2027-01-10T18:00");
+      expect(b1?.messageIds).toEqual(["MSG0001", "MSG0002"]);
+      expect(b2?.messageIds).toEqual(["MSG0003"]);
+      const digest = await store.getDigest("PAGER0001", "2027-01-10T13:00");
+      expect(digest?.count).toBe(2);
+      expect(digest?.items.map((i) => i.body)).toEqual(["a", "b"]);
+    }
   });
 
   it("does not record batches from before the pager existed", async () => {

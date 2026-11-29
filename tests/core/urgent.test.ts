@@ -97,7 +97,7 @@ describe("urgent sends", () => {
     expect(b?.messageIds).toEqual([]);
   });
 
-  it("restores the pager when a write fails", async () => {
+  it("does not reuse the seq or free the urgent slot when a write fails", async () => {
     const s = await setup();
     const failing = Object.create(s.store) as MemoryStore;
     failing.putMessage = async () => {
@@ -106,8 +106,28 @@ describe("urgent sends", () => {
     await expect(
       sendMessage(failing, s.ids, "PAGER0001", { body: "x", urgent: true }, at("2027-01-10T09:00:00Z")),
     ).rejects.toThrow("disk full");
+    // The pager keeps the bumped seq and the used urgent day: no rollback.
     const p = await s.store.getPager("PAGER0001");
-    expect(p?.nextSeq).toBe(1);
-    expect(p?.urgentUsedDay).toBe(null);
+    expect(p?.nextSeq).toBe(2);
+    expect(p?.urgentUsedDay).toBe("2027-01-10");
+    // A later urgent send the same day is queued, not delivered a second time.
+    const later = await sendMessage(s.store, s.ids, "PAGER0001", { body: "y", urgent: true }, at("2027-01-10T10:00:00Z"));
+    expect(later.deliveredNow).toBe(false);
+    expect(later.urgentAccepted).toBe(false);
+    expect(later.message?.seq).toBe(2);
+  });
+
+  it("does not reuse the seq when a normal write fails", async () => {
+    const s = await setup();
+    const failing = Object.create(s.store) as MemoryStore;
+    failing.putMessage = async () => {
+      throw new Error("disk full");
+    };
+    await expect(
+      sendMessage(failing, s.ids, "PAGER0001", { body: "x", urgent: false }, at("2027-01-10T09:00:00Z")),
+    ).rejects.toThrow("disk full");
+    const next = await sendMessage(s.store, s.ids, "PAGER0001", { body: "y", urgent: false }, at("2027-01-10T09:01:00Z"));
+    expect(next.message?.seq).toBe(2);
+    expect((await s.store.listMessages("PAGER0001")).map((m) => m.seq)).toEqual([2]);
   });
 });

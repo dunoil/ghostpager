@@ -231,6 +231,15 @@ describe("api", () => {
   });
 
   describe("digests (R6)", () => {
+    it("writes no digest for a batch that delivers nothing (fix 5)", async () => {
+      const id = await create({ timezone: "Europe/Berlin" });
+      clock.set("2027-01-11T09:00:00Z"); // 10:00 local, the 08:00 batch passed with nothing queued
+      const t = await call("POST", `/api/pagers/${id}/batch`);
+      expect(t.body.fired).toContain("2027-01-11T08:00");
+      expect((await call("GET", `/api/pagers/${id}/digests`)).body.digests).toEqual([]);
+      expect((await call("GET", `/api/pagers/${id}/digests/2027-01-11T08:00`)).status).toBe(404);
+    });
+
     it("lists digests with daily totals and fetches one by key", async () => {
       const id = await create({ timezone: "Europe/Berlin" });
       await call("POST", `/api/pagers/${id}/messages`, { body: "one" });
@@ -298,6 +307,43 @@ describe("api", () => {
       expect(Number(r.headers["retry-after"])).toBeGreaterThan(0);
       const other = await create();
       expect((await call("POST", `/api/pagers/${other}/messages`, { body: "x" })).status).toBe(202);
+    });
+
+    it("does not charge the pager budget for invalid sends (fix 2)", async () => {
+      await afterEachClose();
+      await start({ ...DEFAULT_CONFIG, sendLimitPerHourPager: 2 });
+      const id = await create();
+      for (const body of ["", "   ", "a".repeat(501)]) {
+        expect((await call("POST", `/api/pagers/${id}/messages`, { body })).status).toBe(400);
+      }
+      expect((await call("POST", `/api/pagers/${id}/messages`, { wrong: 1 })).status).toBe(400);
+      // Both valid sends still fit in the budget of 2, the third is limited.
+      expect((await call("POST", `/api/pagers/${id}/messages`, { body: "x" })).status).toBe(202);
+      expect((await call("POST", `/api/pagers/${id}/messages`, { body: "x" })).status).toBe(202);
+      expect((await call("POST", `/api/pagers/${id}/messages`, { body: "x" })).status).toBe(429);
+      // An invalid request after exhaustion is a 400, not a 429.
+      expect((await call("POST", `/api/pagers/${id}/messages`, { body: "" })).status).toBe(400);
+    });
+
+    it("limits the batch trigger per IP with Retry-After (fix 3)", async () => {
+      await afterEachClose();
+      await start({ ...DEFAULT_CONFIG, batchLimitPerMinuteIp: 2 });
+      const id = await create();
+      expect((await call("POST", `/api/pagers/${id}/batch`)).status).toBe(200);
+      expect((await call("POST", `/api/pagers/${id}/batch`)).status).toBe(200);
+      const r = await call("POST", `/api/pagers/${id}/batch`);
+      expect(r.status).toBe(429);
+      expect(r.body.error.code).toBe("rate_limited");
+      expect(Number(r.headers["retry-after"])).toBeGreaterThan(0);
+      clock.advanceMs(60_000);
+      expect((await call("POST", `/api/pagers/${id}/batch`)).status).toBe(200);
+    });
+
+    it("limits batch probes of unknown pagers by IP (fix 3)", async () => {
+      await afterEachClose();
+      await start({ ...DEFAULT_CONFIG, batchLimitPerMinuteIp: 1 });
+      expect((await call("POST", "/api/pagers/A/batch")).status).toBe(404);
+      expect((await call("POST", "/api/pagers/B/batch")).status).toBe(429);
     });
 
     it("limits pager creation per IP", async () => {

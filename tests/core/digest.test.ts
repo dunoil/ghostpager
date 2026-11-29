@@ -107,7 +107,7 @@ describe("dailyTotals", () => {
 });
 
 describe("digests written by batching and urgent sends", () => {
-  it("writes a digest for a fired batch and for an empty one", async () => {
+  it("writes a digest for a fired batch and none for an empty one", async () => {
     const store = new MemoryStore();
     const ids = new SequentialIds();
     await store.putPager(makePager({ createdAt: "2027-01-10T00:00:00.000Z" }));
@@ -119,8 +119,7 @@ describe("digests written by batching and urgent sends", () => {
     expect(d?.items.map((i) => i.body)).toEqual(["hi", "yo"]);
     expect(d?.items[0]?.deliveredAt).toBe("2027-01-10T12:00:00.000Z");
     const empty = await store.getDigest("PAGER0001", "2027-01-10T08:00");
-    expect(empty?.count).toBe(0);
-    expect(empty?.items).toEqual([]);
+    expect(empty).toBe(null);
   });
 
   it("does not change a digest on repeated runs", async () => {

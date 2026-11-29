@@ -18,6 +18,8 @@ export interface Config {
   sendLimitPerMinuteIp: number;
   /** Max sends per pager per hour. */
   sendLimitPerHourPager: number;
+  /** Max batch trigger calls per client IP per minute. */
+  batchLimitPerMinuteIp: number;
   /** Max pager creations per client IP per hour. */
   createLimitPerHourIp: number;
   /** Number of trusted reverse proxies in front of the server (0 = none). */
@@ -45,6 +47,7 @@ export const DEFAULT_CONFIG: Readonly<Config> = {
   staticDir: "dist/web",
   sendLimitPerMinuteIp: 10,
   sendLimitPerHourPager: 60,
+  batchLimitPerMinuteIp: 30,
   createLimitPerHourIp: 10,
   trustProxyHops: 0,
   maxBodyBytes: 4096,
@@ -87,6 +90,7 @@ export function loadConfig(env: Env = process.env): Config {
     staticDir: text("STATIC_DIR", d.staticDir),
     sendLimitPerMinuteIp: int({ name: "SEND_LIMIT_PER_MINUTE_IP", min: 1, max: 10_000 }, d.sendLimitPerMinuteIp),
     sendLimitPerHourPager: int({ name: "SEND_LIMIT_PER_HOUR_PAGER", min: 1, max: 100_000 }, d.sendLimitPerHourPager),
+    batchLimitPerMinuteIp: int({ name: "BATCH_LIMIT_PER_MINUTE_IP", min: 1, max: 10_000 }, d.batchLimitPerMinuteIp),
     createLimitPerHourIp: int({ name: "CREATE_LIMIT_PER_HOUR_IP", min: 1, max: 10_000 }, d.createLimitPerHourIp),
     trustProxyHops: int({ name: "TRUST_PROXY_HOPS", min: 0, max: 5 }, d.trustProxyHops),
     maxBodyBytes: d.maxBodyBytes,

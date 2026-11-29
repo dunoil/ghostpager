@@ -14,7 +14,7 @@ export interface ApiOptions {
   store: Store;
   clock: Clock;
   ids: IdGenerator;
-  config: Pick<Config, "sendLimitPerMinuteIp" | "sendLimitPerHourPager" | "createLimitPerHourIp">;
+  config: Pick<Config, "sendLimitPerMinuteIp" | "sendLimitPerHourPager" | "batchLimitPerMinuteIp" | "createLimitPerHourIp">;
 }
 
 /** Delivered messages returned by GET /api/pagers/:id, newest last. */
@@ -39,6 +39,7 @@ export function createApi(options: ApiOptions): Router<Handler> {
   const { store, clock, ids, config } = options;
   const sendPerIp = new RateLimiter(config.sendLimitPerMinuteIp, MINUTE_MS);
   const sendPerPager = new RateLimiter(config.sendLimitPerHourPager, HOUR_MS);
+  const batchPerIp = new RateLimiter(config.batchLimitPerMinuteIp, MINUTE_MS);
   const createPerIp = new RateLimiter(config.createLimitPerHourIp, HOUR_MS);
 
   const requirePager = async (id: string): Promise<Pager> => {
@@ -85,13 +86,15 @@ export function createApi(options: ApiOptions): Router<Handler> {
     if (ipWait > 0 || !sendPerIp.take(ctx.ip, nowMs)) throw tooManyRequests(ipWait || 1, "messages from this address");
 
     await requirePager(id);
-    const pagerWait = sendPerPager.retryAfterSeconds(id, nowMs);
-    if (pagerWait > 0 || !sendPerPager.take(id, nowMs)) throw tooManyRequests(pagerWait || 1, "messages for this pager");
 
+    // Validate first. Only a valid request is charged to the pager budget, so
+    // malformed requests cannot use up the 60 per hour allowance.
     const checked = validateSend(await ctx.readJson());
     if (!checked.ok) {
       throw new HttpError(400, checked.error.code, checked.error.message, { field: checked.error.field });
     }
+    const pagerWait = sendPerPager.retryAfterSeconds(id, nowMs);
+    if (pagerWait > 0 || !sendPerPager.take(id, nowMs)) throw tooManyRequests(pagerWait || 1, "messages for this pager");
 
     const result = await sendMessage(store, ids, id, checked.value, clock.now());
     if (!result.found || !result.message) throw new HttpError(404, "pager_not_found", "Pager not found.");
@@ -128,6 +131,9 @@ export function createApi(options: ApiOptions): Router<Handler> {
 
   // Idempotent trigger. It only delivers batches whose time has passed.
   router.post("/api/pagers/:id/batch", async (ctx) => {
+    const nowMs = clock.now().getTime();
+    const wait = batchPerIp.retryAfterSeconds(ctx.ip, nowMs);
+    if (wait > 0 || !batchPerIp.take(ctx.ip, nowMs)) throw tooManyRequests(wait || 1, "batch requests from this address");
     const pager = await requirePager(ctx.params["id"] as string);
     const fired = await runDueBatches(store, pager.id, clock.now());
     return json(200, { fired });

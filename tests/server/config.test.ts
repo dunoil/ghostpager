@@ -13,6 +13,7 @@ describe("loadConfig", () => {
     expect(c.maxBodyBytes).toBe(4096);
     expect(c.sendLimitPerMinuteIp).toBe(10);
     expect(c.sendLimitPerHourPager).toBe(60);
+    expect(c.batchLimitPerMinuteIp).toBe(30);
     expect(c.trustProxyHops).toBe(0);
   });
 
@@ -29,6 +30,7 @@ describe("loadConfig", () => {
       SEND_LIMIT_PER_MINUTE_IP: "5",
       SEND_LIMIT_PER_HOUR_PAGER: "20",
       CREATE_LIMIT_PER_HOUR_IP: "3",
+      BATCH_LIMIT_PER_MINUTE_IP: "7",
       TRUST_PROXY_HOPS: "1",
     });
     expect(c.port).toBe(8080);
@@ -38,6 +40,7 @@ describe("loadConfig", () => {
     expect(c.sendLimitPerMinuteIp).toBe(5);
     expect(c.sendLimitPerHourPager).toBe(20);
     expect(c.createLimitPerHourIp).toBe(3);
+    expect(c.batchLimitPerMinuteIp).toBe(7);
     expect(c.trustProxyHops).toBe(1);
   });
 

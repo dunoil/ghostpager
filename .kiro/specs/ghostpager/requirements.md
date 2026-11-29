@@ -82,7 +82,7 @@ Acceptance criteria:
 1. WHEN a batch is delivered, THE system SHALL create a digest listing its messages in order, with send time, delivery time, and the message count.
 2. THE digest SHALL show per-day totals and the number of urgent messages.
 3. THE digest SHALL be composed from delivered messages only and SHALL NOT contain any message that was not sent.
-4. WHEN a batch time passes with no queued messages, THE system SHALL record an empty digest with count 0 and SHALL NOT invent content.
+4. WHEN a batch time passes with no queued messages, THE system SHALL NOT write a digest for it and SHALL NOT invent content. (Changed in session 3: an empty digest saying "0 messages" was noise.)
 5. THE digest feature SHALL be built using the custom agent `.kiro/agents/digest-triage.json`.
 
 ## R7: Retro LCD pager UI
