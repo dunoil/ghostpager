@@ -12,7 +12,7 @@ Verification note for tasks 1 to 4: the Kiro Web sandbox has no npm registry acc
 - [x] 4. Store: `Store` interface, `FileStore` with atomic write and per-pager mutex, in-memory store for tests. Requirements: R5, R8
 - [x] 5. Batching and urgent logic: timezone helpers (DST safe), `nextBatch`, `runDueBatches`, urgent decision, validation. Requirements: R1, R2, R3, R4, R5
 - [x] 6. Digest builder using the `digest-triage` agent: deterministic digest from delivered messages, headline, counts. Requirements: R6
-- [ ] 7. API and scheduler: endpoints from `design.md`, rate limiting on sends and creation, tick loop calling `runDueBatches`. Requirements: R1, R2, R3, R4, R5, R6
+- [x] 7. API and scheduler: endpoints from `design.md`, rate limiting on sends and creation, tick loop calling `runDueBatches`. Requirements: R1, R2, R3, R4, R5, R6
 - [ ] 8. Web app: create view, pager view with LCD, wordmark, chunky controls, queue counter, countdown, beep at batch time, digest view, light and dark themes, accessibility. Requirements: R1, R2, R3, R6, R7
 - [ ] 9. Property-based tests (fast-check) for batching invariants: no delivery before batch time unless urgent; order preserved; no duplicates under repeated or late runs; urgent at most once per pager-local day. Requirements: R3, R4, R5
 - [ ] 10. Unit and API tests for validation, 404 on unknown pager, empty message rejection, rate limiting, digest content. Requirements: R1, R2, R6
