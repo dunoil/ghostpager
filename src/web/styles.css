@@ -313,6 +313,13 @@ input[type="checkbox"] {
   margin: 0.5rem 0;
 }
 
+.preview {
+  margin: 1.5rem 0 0;
+}
+.preview figcaption {
+  margin-top: 0.5rem;
+}
+
 .totals {
   padding-left: 1.2rem;
 }

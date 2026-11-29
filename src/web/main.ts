@@ -112,6 +112,46 @@ window.addEventListener("popstate", render);
 // Create view (R1)
 // ---------------------------------------------------------------------------
 
+/** Static preview of a pager device on the landing page. No live data. */
+function landingPreview(): HTMLElement {
+  return h(
+    "figure",
+    { class: "preview" },
+    h(
+      "div",
+      { class: "pager", role: "img", "aria-label": "Preview of a GhostPager device: 2 messages waiting, next batch at 18:00" },
+      h("div", { class: "pager-brand" }, "GHOSTPAGER"),
+      h(
+        "div",
+        { class: "lcd", "aria-hidden": "true" },
+        h(
+          "div",
+          { class: "lcd-status" },
+          h("div", { class: "lcd-line" }, "2 MESSAGES WAITING"),
+          h("div", { class: "lcd-line" }, "NEXT BATCH 18:00"),
+          h("div", { class: "lcd-line lcd-countdown" }, "IN 04:12:33"),
+        ),
+        h("hr", { class: "lcd-rule" }),
+        h(
+          "div",
+          { class: "lcd-message" },
+          h("div", { class: "lcd-line" }, "NOTHING DELIVERED YET."),
+          h("div", { class: "lcd-line" }, "SENT MESSAGES WAIT"),
+          h("div", { class: "lcd-line" }, "FOR THE NEXT BATCH."),
+        ),
+      ),
+      h(
+        "div",
+        { class: "keys", "aria-hidden": "true" },
+        h("button", { type: "button", class: "key", disabled: "", tabindex: "-1" }, "◀ PREV"),
+        h("button", { type: "button", class: "key", disabled: "", tabindex: "-1" }, "DIGEST"),
+        h("button", { type: "button", class: "key", disabled: "", tabindex: "-1" }, "NEXT ▶"),
+      ),
+    ),
+    h("figcaption", { class: "hint" }, "A pager, waiting for its next batch."),
+  );
+}
+
 function renderCreate(): void {
   document.title = "GhostPager";
   const { el } = header();
@@ -179,6 +219,7 @@ function renderCreate(): void {
       h("h1", {}, "Messages that wait."),
       h("p", {}, "A message you send does not show up live. It waits for the next batch, then the pager beeps."),
       h("p", { class: "hint" }, "Default batches: 08:00, 13:00, 18:00. One urgent message per day."),
+      landingPreview(),
     ),
     form,
   );

@@ -20,6 +20,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "fast-check": "^4.0.0",
+    "jsdom": "^31.0.1",
     "typescript": "^5.9.2",
     "vite": "^7.0.0",
     "vitest": "^3.2.0"
