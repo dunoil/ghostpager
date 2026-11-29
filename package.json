@@ -14,7 +14,8 @@
     "start": "node dist/server/server/main.js",
     "test": "vitest --run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "rules:check": "node scripts/rules-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
