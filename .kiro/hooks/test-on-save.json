@@ -1,0 +1,31 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run batching tests on save",
+      "trigger": "PostFileSave",
+      "matcher": "src/core/(batching|urgent|time|validate)\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "if [ -f package.json ]; then npx vitest --run tests/core/batching tests/core/urgent tests/core/time; else echo 'package.json not present yet, skipping'; fi"
+      }
+    },
+    {
+      "name": "Run digest tests on save",
+      "trigger": "PostFileSave",
+      "matcher": "src/core/digest\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "if [ -f package.json ]; then npx vitest --run tests/core/digest; else echo 'package.json not present yet, skipping'; fi"
+      }
+    },
+    {
+      "name": "Full suite, typecheck and rules check after task",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "if [ -f package.json ]; then npx vitest --run && npx tsc --noEmit && npm run rules:check; else echo 'package.json not present yet, skipping'; fi"
+      }
+    }
+  ]
+}
