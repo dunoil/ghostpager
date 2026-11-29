@@ -10,7 +10,7 @@ Verification note for tasks 1 to 4: the Kiro Web sandbox has no npm registry acc
 - [x] 2. Config: env parsing with safe defaults (`PORT`, `DATA_FILE`, `TICK_MS`, rate limit values), no secrets. Requirements: R8, R9, R10
 - [x] 3. HTTP helper: router, JSON body reader with size cap, error boundary, error shape, security headers, static file serving for the built SPA. Requirements: R2, R9
 - [x] 4. Store: `Store` interface, `FileStore` with atomic write and per-pager mutex, in-memory store for tests. Requirements: R5, R8
-- [ ] 5. Batching and urgent logic: timezone helpers (DST safe), `nextBatch`, `runDueBatches`, urgent decision, validation. Requirements: R1, R2, R3, R4, R5
+- [x] 5. Batching and urgent logic: timezone helpers (DST safe), `nextBatch`, `runDueBatches`, urgent decision, validation. Requirements: R1, R2, R3, R4, R5
 - [ ] 6. Digest builder using the `digest-triage` agent: deterministic digest from delivered messages, headline, counts. Requirements: R6
 - [ ] 7. API and scheduler: endpoints from `design.md`, rate limiting on sends and creation, tick loop calling `runDueBatches`. Requirements: R1, R2, R3, R4, R5, R6
 - [ ] 8. Web app: create view, pager view with LCD, wordmark, chunky controls, queue counter, countdown, beep at batch time, digest view, light and dark themes, accessibility. Requirements: R1, R2, R3, R6, R7
