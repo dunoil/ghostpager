@@ -117,6 +117,12 @@ describe("main.ts app", () => {
     expect(text()).toContain("2 MESSAGES WAITING");
     expect(document.querySelector("#pager-name")).not.toBeNull();
     expect(document.querySelector("#pager-times")).not.toBeNull();
+    // The preview countdown ticks toward the next 18:00.
+    const countdown = document.querySelector("#preview-countdown");
+    expect(countdown?.textContent).toMatch(/^IN \d\d:\d\d:\d\d$/);
+    const before = countdown?.textContent;
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(document.querySelector("#preview-countdown")?.textContent).not.toBe(before);
   });
 
   it("creating a pager navigates to the pager view", async () => {

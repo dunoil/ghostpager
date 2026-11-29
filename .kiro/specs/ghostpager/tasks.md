@@ -21,6 +21,6 @@ Verification note for tasks 5 to 10 (session 3): the sandbox still had no regist
 - [x] 11. Rules check script: fails on key-like secrets, on `.kiro` listed in `.gitignore`, on `.kiro` untracked, and on em or en dash characters in tracked text files; exposed as `npm run rules:check`. Requirements: R9, R10
 - [x] 12. `render.yaml`: free web service, build and start commands, health check `/api/health`, no secrets. Requirements: R10
 - [x] 13. Documentation: `README.md` (what it is, live link, how to run, plain statement that the free-tier store resets on a host restart), `docs/KIRO_USAGE.md` (how specs, steering, hooks, MCP and the custom agent were used), `docs/DEMO_NOTES.md` (60-second demo script, with batch times set near the current time). Requirements: R6, R8, R10
-- [ ] 14. Deploy and verify: deploy on the free host, check the live URL, check availability plan through 29 Jan 2027, add the live link to the README. Requirements: R10
+- [x] 14. Deploy and verify: deploy on the free host, check the live URL, check availability plan through 29 Jan 2027, add the live link to the README. Live at https://ghostpager.onrender.com, verified 29 Nov 2026 (homepage, health, pager flow, scheduler delivery on its own tick); availability plan in README.md. Requirements: R10
 
 Custom agent for the digest feature: `.kiro/agents/digest-triage.json`.

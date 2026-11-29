@@ -112,8 +112,27 @@ window.addEventListener("popstate", render);
 // Create view (R1)
 // ---------------------------------------------------------------------------
 
-/** Static preview of a pager device on the landing page. No live data. */
+/** The next default batch time (18:00) from a given moment, local time. */
+function nextDefaultBatch(from: Date): Date {
+  const d = new Date(from.getTime());
+  d.setHours(18, 0, 0, 0);
+  if (d.getTime() <= from.getTime()) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+/** "IN 04:12:33" for a remaining duration in milliseconds. */
+function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(total / 3600)).padStart(2, "0");
+  const m = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+  const s = String(total % 60).padStart(2, "0");
+  return `IN ${h}:${m}:${s}`;
+}
+
+/** Static preview of a pager device on the landing page. No live data, but the
+ * countdown ticks toward the next default batch time (18:00 local). */
 function landingPreview(): HTMLElement {
+  const countdown = h("div", { class: "lcd-line lcd-countdown", id: "preview-countdown" }, formatCountdown(nextDefaultBatch(new Date()).getTime() - Date.now()));
   return h(
     "figure",
     { class: "preview" },
@@ -129,7 +148,7 @@ function landingPreview(): HTMLElement {
           { class: "lcd-status" },
           h("div", { class: "lcd-line" }, "2 MESSAGES WAITING"),
           h("div", { class: "lcd-line" }, "NEXT BATCH 18:00"),
-          h("div", { class: "lcd-line lcd-countdown" }, "IN 04:12:33"),
+          countdown,
         ),
         h("hr", { class: "lcd-rule" }),
         h(
@@ -224,6 +243,13 @@ function renderCreate(): void {
     form,
   );
   app.append(el, main);
+
+  // Keep the preview countdown ticking toward the next default batch.
+  const previewTimer = window.setInterval(() => {
+    const node = document.getElementById("preview-countdown");
+    if (node) node.textContent = formatCountdown(nextDefaultBatch(new Date()).getTime() - Date.now());
+  }, 1000);
+  teardown = () => window.clearInterval(previewTimer);
 }
 
 // ---------------------------------------------------------------------------

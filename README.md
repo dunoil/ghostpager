@@ -54,6 +54,10 @@ All are optional and none is secret. An invalid value stops the server at start.
 
 The store is a JSON file on the host disk. On the Render free tier the disk is not persistent, so **the store resets whenever the host restarts or redeploys, and all pagers and messages are lost.** The free tier also sleeps idle services. Delivered messages can be exported per pager at any time with `GET /api/pagers/:id/digests`, so download your digests before a restart if you want to keep them. The batch trigger endpoint is rate limited (30 per minute per client IP); a `429` there only delays the on-screen refresh, the server-side scheduler still delivers the batch.
 
+### Availability
+
+The app stays deployed on Render (free tier) until at least 29 Jan 2027, the end of Kiroween judging. The free tier sleeps after about 15 minutes idle, so the first request after idle can take up to a minute; the service itself stays up and restarts automatically. A host restart or redeploy resets the file store and all pagers and messages are lost, so export anything you want to keep with `GET /api/pagers/:id/digests` first. No paid plan is needed for the app to stay available.
+
 ## API
 
 JSON over HTTP. Rate limits return `429` with a `Retry-After` header. Validation failures return `400` with a code, a message and the offending field.

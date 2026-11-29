@@ -320,6 +320,20 @@ input[type="checkbox"] {
   margin-top: 0.5rem;
 }
 
+/* Short viewports: shrink the pager device so the send form stays reachable. */
+@media (max-height: 800px) {
+  .lcd {
+    min-height: 8rem;
+  }
+  .pager {
+    padding-bottom: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .keys {
+    margin-top: 0.6rem;
+  }
+}
+
 .totals {
   padding-left: 1.2rem;
 }
