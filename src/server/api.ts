@@ -81,7 +81,7 @@ export function createApi(options: ApiOptions): Router<Handler> {
     const id = ctx.params["id"] as string;
     const nowMs = clock.now().getTime();
 
-    // The IP limit applies to every attempt, including unknown pagers.
+    // The IP limit applies to every attempt, including unknown pagers and malformed requests. It bounds all attempts from one address; only the per-pager budget is spared for invalid requests (see the validate-first comment below).
     const ipWait = sendPerIp.retryAfterSeconds(ctx.ip, nowMs);
     if (ipWait > 0 || !sendPerIp.take(ctx.ip, nowMs)) throw tooManyRequests(ipWait || 1, "messages from this address");
 

@@ -4,7 +4,7 @@ The pager, reborn. Messages arrive in batches, not in a stream.
 
 Kiroween 2026, Resurrection category. Built with Kiro, spec first.
 
-Live URL: TBD (the owner adds it after the Render deploy). Repo: https://github.com/dunoil/ghostpager
+Live URL: https://ghostpager.onrender.com. Repo: https://github.com/dunoil/ghostpager
 
 ## What it is
 
@@ -52,7 +52,7 @@ All are optional and none is secret. An invalid value stops the server at start.
 
 ### Storage warning
 
-The store is a JSON file on the host disk. On the Render free tier the disk is not persistent, so **the store resets whenever the host restarts or redeploys, and all pagers and messages are lost.** The free tier also sleeps idle services.
+The store is a JSON file on the host disk. On the Render free tier the disk is not persistent, so **the store resets whenever the host restarts or redeploys, and all pagers and messages are lost.** The free tier also sleeps idle services. Delivered messages can be exported per pager at any time with `GET /api/pagers/:id/digests`, so download your digests before a restart if you want to keep them. The batch trigger endpoint is rate limited (30 per minute per client IP); a `429` there only delays the on-screen refresh, the server-side scheduler still delivers the batch.
 
 ## API
 
