@@ -142,15 +142,17 @@ describe("runDueBatches", () => {
     expect(msgs[1]?.deliveredAt).toBe(null);
   });
 
-  it("records an empty batch but no digest when nothing was queued (R6.4)", async () => {
+  it("writes nothing for an empty batch, no record and no digest (R6.4)", async () => {
     const s = await setup({ createdAt: "2027-01-09T12:00:00.000Z" });
     const fired = await runDueBatches(s.store, "PAGER0001", at("2027-01-10T07:00:00Z")); // 08:00 local
-    expect(fired).toEqual(["2027-01-09T18:00", "2027-01-10T08:00"]);
-    const batch = await s.store.getBatch("PAGER0001", "2027-01-10T08:00");
-    expect(batch?.messageIds).toEqual([]);
+    expect(fired).toEqual([]);
+    expect(await s.store.getBatch("PAGER0001", "2027-01-09T18:00")).toBe(null);
+    expect(await s.store.getBatch("PAGER0001", "2027-01-10T08:00")).toBe(null);
     expect(await s.store.getDigest("PAGER0001", "2027-01-10T08:00")).toBe(null);
     expect(await s.store.listDigests("PAGER0001")).toEqual([]);
+    const before = JSON.stringify(s.store.snapshot());
     expect(await runDueBatches(s.store, "PAGER0001", at("2027-01-10T07:00:30Z"))).toEqual([]);
+    expect(JSON.stringify(s.store.snapshot())).toBe(before);
   });
 
   it("recovers after a write fails partway through a run (no duplicates, no loss)", async () => {

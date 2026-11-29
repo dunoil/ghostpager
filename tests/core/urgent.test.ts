@@ -94,7 +94,7 @@ describe("urgent sends", () => {
     const msgs = await s.store.listMessages("PAGER0001");
     expect(msgs[0]?.deliveredAt).toBe("2027-01-10T09:00:00.000Z");
     const b = await s.store.getBatch("PAGER0001", "2027-01-10T13:00");
-    expect(b?.messageIds).toEqual([]);
+    expect(b).toBe(null);
   });
 
   it("does not reuse the seq or free the urgent slot when a write fails", async () => {

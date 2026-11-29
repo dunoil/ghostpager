@@ -31,13 +31,6 @@ export interface NextBatch {
 const MAX_SEARCH_DAYS = 4;
 
 /**
- * Empty batches (R6.4) are only recorded for batch times inside this many
- * local days before now, so a long idle pager does not scan its whole history.
- * Queued messages are always delivered, whatever their age.
- */
-export const EMPTY_BATCH_LOOKBACK_DAYS = 3;
-
-/**
  * The first batch time strictly after sentAt (R5.3).
  * Walks the pager's local days from the day of sentAt, batch times ascending.
  */
@@ -91,12 +84,10 @@ export async function runDueBatches(store: BatchStore, pagerId: string, now: Dat
       else groups.set(m.targetBatch, { key: m.targetBatch, at, newMessages: [m] });
     }
 
-    // 2. Recent batch times that passed with nothing queued get an empty batch.
-    for (const slot of recentSlots(pager, now)) {
-      if (groups.has(slot.key)) continue;
-      if ((await store.getBatch(pagerId, slot.key)) !== null) continue;
-      groups.set(slot.key, { key: slot.key, at: slot.at, newMessages: [] });
-    }
+    // A batch time that passes with nothing queued writes nothing: no batch
+    // record, no digest (R6.4). A later run re-scans the same slots, finds
+    // nothing queued, and again writes nothing, so the empty case is
+    // naturally idempotent and needs no marker record.
 
     const ordered = [...groups.values()].sort(
       (a, b) => a.at.getTime() - b.at.getTime() || (a.key < b.key ? -1 : 1),
@@ -121,32 +112,15 @@ export async function runDueBatches(store: BatchStore, pagerId: string, now: Dat
       // Batch first, messages last. If a write fails halfway, the messages stay
       // queued and the next run repeats the batch write without duplicates.
       await store.putBatch(batch);
-      // No digest for a batch that delivers nothing. The empty batch record
-      // above still stops later runs from scanning this slot again.
+      // No digest for a batch that delivers nothing (R6.4). This loop only
+      // sees groups with queued messages, so delivered is never empty here;
+      // the guard stays as the R6.4 protection.
       if (delivered.length > 0) await recordDigest(store, pagerId, batch, delivered, now);
       for (const m of newMessages) await store.putMessage({ ...m, deliveredAt: nowIso });
       fired.push(g.key);
     }
     return fired;
   });
-}
-
-/** Batch times within the lookback window that are after pager creation and not after now. */
-function recentSlots(pager: Pager, now: Date): { key: string; at: Date }[] {
-  const created = Date.parse(pager.createdAt);
-  const lastDay = localDay(now, pager.timezone);
-  const firstDay = addDays(lastDay, -EMPTY_BATCH_LOOKBACK_DAYS);
-  const slots: { key: string; at: Date }[] = [];
-  for (let i = 0; i <= EMPTY_BATCH_LOOKBACK_DAYS; i++) {
-    const day = addDays(firstDay, i);
-    for (const time of pager.batchTimes) {
-      const at = batchInstant(day, time, pager.timezone);
-      if (at.getTime() > created && at.getTime() <= now.getTime()) {
-        slots.push({ key: batchKey(day, time), at });
-      }
-    }
-  }
-  return slots;
 }
 
 /** Write the digest of a fired batch. Overwrites, so a retry is harmless. */

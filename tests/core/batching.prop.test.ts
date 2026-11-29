@@ -195,11 +195,10 @@ describe("delivery properties under random schedules (R3, R4, R5)", () => {
         for (let i = 0; i < repeats; i++) {
           expect(await runDueBatches(store, PAGER_ID, end)).toEqual([]);
         }
-        // A later run may add empty batch records but must not touch delivered messages or digests.
+        // A later run writes nothing at all: no new batch records, and the
+        // delivered messages and digests are untouched.
         await runDueBatches(store, PAGER_ID, new Date(end.getTime() + 3600_000));
-        const after = store.snapshot();
-        expect(JSON.stringify(after.messages)).toBe(JSON.stringify(JSON.parse(before).messages));
-        expect(JSON.stringify(after.digests)).toBe(JSON.stringify(JSON.parse(before).digests));
+        expect(JSON.stringify(store.snapshot())).toBe(before);
       }),
       { numRuns: 30 },
     );

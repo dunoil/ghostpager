@@ -16,7 +16,7 @@ GhostPager is a retro LCD pager on the web. You create a pager, share its link, 
 - A sent message is queued for the next batch time. The sender is told which batch it is queued for. The text of queued messages is never returned by the API.
 - A scheduler ticks every 15 seconds by default and delivers any batch whose time has passed. The batch endpoint is idempotent and only delivers batches that are due, so it is safe for the web app to call it.
 - Each pager gets one urgent message per day. An urgent message skips the queue and is delivered immediately. Further urgent messages that day are queued like normal ones.
-- Each delivered batch produces a digest. Empty batches produce no digest. Daily totals are available per pager.
+- Each delivered batch produces a digest. An empty batch writes nothing: no batch record, no digest. Daily totals are available per pager.
 
 ## Run it locally
 

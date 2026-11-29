@@ -235,7 +235,7 @@ describe("api", () => {
       const id = await create({ timezone: "Europe/Berlin" });
       clock.set("2027-01-11T09:00:00Z"); // 10:00 local, the 08:00 batch passed with nothing queued
       const t = await call("POST", `/api/pagers/${id}/batch`);
-      expect(t.body.fired).toContain("2027-01-11T08:00");
+      expect(t.body.fired).toEqual([]);
       expect((await call("GET", `/api/pagers/${id}/digests`)).body.digests).toEqual([]);
       expect((await call("GET", `/api/pagers/${id}/digests/2027-01-11T08:00`)).status).toBe(404);
     });
