@@ -8,3 +8,6 @@ data/
 
 # Local QA screenshots, not part of the submission
 qa-screenshots/
+
+# Demo video production files (the submission uses the YouTube link)
+demo/
