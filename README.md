@@ -4,7 +4,7 @@ The pager, reborn. Messages arrive in batches, not in a stream.
 
 Kiroween 2026, Resurrection category. Built with Kiro, spec first.
 
-Live URL: https://ghostpager.onrender.com. Repo: https://github.com/dunoil/ghostpager
+Live URL: https://ghostpager.onrender.com. Repo: https://github.com/dunoil/ghostpager. Demo video: https://www.youtube.com/watch?v=yk59JCitjpg
 
 ## What it is
 
