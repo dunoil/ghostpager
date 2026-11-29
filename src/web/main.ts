@@ -278,7 +278,7 @@ function renderPager(id: string): void {
     const list = delivered();
     messageBox.replaceChildren();
     if (list.length === 0) {
-      for (const line of ["NO MESSAGES YET.", "SENT MESSAGES WAIT", "FOR THE NEXT BATCH."]) messageBox.append(h("div", { class: "lcd-line" }, line));
+      for (const line of ["NOTHING DELIVERED YET.", "SENT MESSAGES WAIT", "FOR THE NEXT BATCH."]) messageBox.append(h("div", { class: "lcd-line" }, line));
       prev.disabled = true;
       next.disabled = true;
       return;

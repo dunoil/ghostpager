@@ -5,3 +5,6 @@ data/
 .env
 .env.*
 !.env.example
+
+# Local QA screenshots, not part of the submission
+qa-screenshots/

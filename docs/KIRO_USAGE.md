@@ -10,7 +10,7 @@ A per-session record of how GhostPager was built in Kiro Web. Credit figures are
 | A | 1 to 4 | 5.80 | https://app.kiro.dev/session/3c346006-5ab3-40b6-b065-b0fedd79dc6c (same thread as the spec session) |
 | B | 5 to 7 | 8.60 | https://app.kiro.dev/session/f5f90088-f7e3-4da1-8908-169aa4591e6f |
 | C | 8 to 10 and five fixes | 10.31 | https://app.kiro.dev/session/fb0ac7f2-1997-4782-8923-eff74cf36d68 |
-| Session 4 | 11 to 13 | 3.59 (main work up to 5c191b4) | https://app.kiro.dev/session/de1e2492-6ebf-4ffe-a42a-4abeff4a850c |
+| Session 4 | 11 to 13 | 3.91 (3.59 main work up to 5c191b4, plus 0.32 follow-up) | https://app.kiro.dev/session/de1e2492-6ebf-4ffe-a42a-4abeff4a850c |
 
 ### Spec session
 
@@ -30,7 +30,7 @@ Commits `3a81845` (five fixes), `1e89675` (task 8, the web app), `1aefaa2` (task
 
 ### Current session (session 4, tasks 11 to 13)
 
-Task 11 added the rules check script and `npm run rules:check`. Task 12 added `render.yaml`. Task 13 wrote the README and the two docs files. Commits `be853ad` (task 11), `2cf1339` (task 12), `5c191b4` (task 13). Session URL: https://app.kiro.dev/session/de1e2492-6ebf-4ffe-a42a-4abeff4a850c. Est. Credits Used: 3.59. This figure covers the main session work up to commit `5c191b4`. The follow-up that filled in this entry adds a small amount on top, which is not included.
+Task 11 added the rules check script and `npm run rules:check`. Task 12 added `render.yaml`. Task 13 wrote the README and the two docs files. Commits `be853ad` (task 11), `2cf1339` (task 12), `5c191b4` (task 13). Session URL: https://app.kiro.dev/session/de1e2492-6ebf-4ffe-a42a-4abeff4a850c. Est. Credits Used: 3.91 (3.59 main work up to commit `5c191b4`, plus 0.32 follow-up that filled in this entry).
 
 ## How Kiro features were used
 
