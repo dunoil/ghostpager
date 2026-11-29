@@ -2,6 +2,7 @@
 // Time is always passed in. This module never reads the clock.
 
 import { nextBatch, type BatchStore } from "./batching.ts";
+import { buildDigest } from "./digest.ts";
 import { localDay } from "./time.ts";
 import { URGENT_BATCH_PREFIX, type IdGenerator, type Message, type Pager } from "./types.ts";
 
@@ -79,7 +80,7 @@ export async function sendMessage(
           firedAt: nowIso,
           messageIds: [id],
         });
-        await recordUrgentDigest(store, pager, message, now);
+        await store.putDigest(buildDigest(message.targetBatch, pagerId, [message], now));
       });
       return { found: true, message, queuedFor: null, queuedForAt: null, deliveredNow: true, urgentAccepted: true };
     }
@@ -125,9 +126,4 @@ async function commit(store: BatchStore, before: Pager, after: Pager, writes: ()
     }
     throw err;
   }
-}
-
-/** Digest wiring is added with the digest builder (task 6). */
-async function recordUrgentDigest(_store: BatchStore, _pager: Pager, _message: Message, _now: Date): Promise<void> {
-  // Replaced in task 6.
 }

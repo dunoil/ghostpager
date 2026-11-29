@@ -1,6 +1,7 @@
 // Batch scheduling and delivery. See design.md section 5 and requirements R3, R5.
 // Time is always passed in. This module never reads the clock.
 
+import { buildDigest } from "./digest.ts";
 import { addDays, batchInstant, batchKey, localDay, parseBatchKey } from "./time.ts";
 import type { Batch, Digest, Message, Pager } from "./types.ts";
 
@@ -120,7 +121,7 @@ export async function runDueBatches(store: BatchStore, pagerId: string, now: Dat
       // Batch first, messages last. If a write fails halfway, the messages stay
       // queued and the next run repeats the batch write without duplicates.
       await store.putBatch(batch);
-      await recordDigest(store, pager, batch, delivered, now);
+      await recordDigest(store, pagerId, batch, delivered, now);
       for (const m of newMessages) await store.putMessage({ ...m, deliveredAt: nowIso });
       fired.push(g.key);
     }
@@ -146,13 +147,13 @@ function recentSlots(pager: Pager, now: Date): { key: string; at: Date }[] {
   return slots;
 }
 
-/** Digest wiring is added with the digest builder (task 6). */
+/** Write the digest of a fired batch. Overwrites, so a retry is harmless. */
 async function recordDigest(
-  _store: BatchStore,
-  _pager: Pager,
-  _batch: Batch,
-  _delivered: Message[],
-  _now: Date,
+  store: BatchStore,
+  pagerId: string,
+  batch: Batch,
+  delivered: readonly Message[],
+  now: Date,
 ): Promise<void> {
-  // Replaced in task 6.
+  await store.putDigest(buildDigest(batch.key, pagerId, delivered, now));
 }
