@@ -76,8 +76,12 @@ interface Store {
   getDigest(pagerId, key): Promise<Digest | null>
   putDigest(d): Promise<void>
   listDigests(pagerId): Promise<Digest[]>
+  listPagerIds(): Promise<string[]>                       // for the scheduler
+  withPagerLock<T>(pagerId, fn: () => Promise<T>): Promise<T>   // per-pager mutex
 }
 ```
+
+Implementation notes (task 4): reads return copies; a put that rejects leaves the state unchanged (the in-memory change is rolled back); `listMessages` sorts by `seq`. `MemoryStore` is the in-memory implementation for tests and the base class of `FileStore`. `FileStore.open(path)` refuses to start on a corrupt file instead of discarding data. The lock is not re-entrant.
 
 `FileStore` keeps a single JSON document, loads on start, and saves with write-temp-then-rename. A per-pager async mutex serializes mutations (send, urgent decision, batch run). On Render free tier the disk is ephemeral, so the file resets on restart (R8.4, stated in README).
 

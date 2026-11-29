@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true,
+    "outDir": "dist/server",
+    "rootDir": "src",
+    "sourceMap": false
+  },
+  "include": ["src/core", "src/server", "src/store"]
+}
