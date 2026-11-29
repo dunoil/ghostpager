@@ -1,12 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="GhostPager is a retro LCD pager. Messages wait for the next batch instead of arriving live." />
     <title>GhostPager</title>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div id="app">GhostPager</div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="app"></div>
+    <noscript><p class="noscript">GhostPager needs JavaScript to run.</p></noscript>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
